@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Billing System</title>
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+
+    <nav>
+        <a href="/" class="active">Create Bill</a>
+        <a href="/bills">View Bills</a>
+    </nav>
+
+    <div class="container">
+        <h1>Create New Bill</h1>
+
+        <!-- Success / Error messages -->
+        <div id="alert-success" class="alert alert-success">
+            Bill created successfully! <a href="/bills">View all bills →</a>
+        </div>
+        <div id="alert-error" class="alert alert-error" id="alert-error"></div>
+
+        <div class="card">
+            <div class="form-group">
+                <label for="customer_name">Customer Name</label>
+                <input type="text" id="customer_name" placeholder="e.g. John Doe" />
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" placeholder="e.g. 9876543210" />
+            </div>
+            <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" />
+            </div>
+        </div>
+
+        <div class="card">
+            <label style="margin-bottom:14px; font-size:15px;">Products</label>
+
+            <div id="products-container">
+                <!-- Product rows injected by JS -->
+            </div>
+
+            <button class="btn btn-secondary" onclick="addProductRow()">+ Add Product</button>
+
+            <div class="total-box">
+                <span>Total Amount</span>
+                <span id="total-display">₹ 0.00</span>
+            </div>
+
+            <button class="btn btn-primary" onclick="submitBill()">Generate Bill</button>
+        </div>
+    </div>
+
+    <script src="/script.js"></script>
+    <script>
+        // Set today's date as default
+        document.getElementById("date").valueAsDate = new Date();
+        // Add first product row on load
+        addProductRow();
+    </script>
+</body>
+
+</html>

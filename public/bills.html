@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Bills - Billing System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+
+  <nav>
+    <a href="/">Create Bill</a>
+    <a href="/bills" class="active">View Bills</a>
+  </nav>
+
+  <div class="container">
+    <h1>All Bills</h1>
+    <div id="bills-container" class="loading">Loading bills...</div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.hostname === "localhost"
+      ? "http://localhost:8000/api"
+      : "/api";
+
+    async function loadBills() {
+      const container = document.getElementById("bills-container");
+      try {
+        const res = await fetch(`${API_BASE}/bills`);
+        if (!res.ok) throw new Error("Failed to fetch bills");
+        const bills = await res.json();
+
+        if (!bills.length) {
+          container.innerHTML = '<div class="empty-state">No bills found. <a href="index.html">Create one →</a></div>';
+          return;
+        }
+
+        container.innerHTML = bills.map(bill => `
+          <div class="bill-card">
+            <div class="bill-header">
+              <div>
+                <div class="bill-customer">${bill.customers?.name || "Unknown"}</div>
+                <div class="bill-meta">📞 ${bill.customers?.phone || "—"} &nbsp;|&nbsp; 📅 ${bill.date} &nbsp;|&nbsp; Bill #${bill.id}</div>
+              </div>
+              <div class="bill-total">₹ ${parseFloat(bill.total_amount).toFixed(2)}</div>
+            </div>
+            <table class="bill-items-table">
+              <thead>
+                <tr><th>Product</th><th>Price</th></tr>
+              </thead>
+              <tbody>
+                ${(bill.bill_items || []).map(item => `
+                  <tr>
+                    <td>${item.product_name}</td>
+                    <td>₹ ${parseFloat(item.price).toFixed(2)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `).join("");
+
+      } catch (err) {
+        container.innerHTML = `<div class="alert alert-error" style="display:block">Error: ${err.message}</div>`;
+      }
+    }
+
+    loadBills();
+  </script>
+</body>
+
+</html>
