@@ -98,6 +98,10 @@ input:focus {
     flex: 1;
 }
 
+.product-row .product-qty {
+    flex: 0 0 70px;
+}
+
 .btn-remove {
     background: #fee2e2;
     color: #dc2626;

@@ -10,6 +10,7 @@ function addProductRow() {
     row.innerHTML = `
     <input type="text" placeholder="Product name" class="product-name" oninput="updateTotal()" />
     <input type="number" placeholder="Price" class="product-price" min="0" step="0.01" oninput="updateTotal()" />
+    <input type="number" placeholder="Qty" class="product-qty" min="1" step="1" value="1" oninput="updateTotal()" />
     <button class="btn-remove" onclick="removeRow(this)" title="Remove">×</button>
   `;
     container.appendChild(row);
@@ -29,11 +30,12 @@ function removeRow(btn) {
 
 // Recalculate and display total live
 function updateTotal() {
-    const prices = document.querySelectorAll(".product-price");
+    const rows = document.querySelectorAll(".product-row");
     let total = 0;
-    prices.forEach(input => {
-        const val = parseFloat(input.value);
-        if (!isNaN(val) && val > 0) total += val;
+    rows.forEach(row => {
+        const price = parseFloat(row.querySelector(".product-price").value);
+        const qty = parseInt(row.querySelector(".product-qty").value) || 1;
+        if (!isNaN(price) && price > 0) total += price * qty;
     });
     document.getElementById("total-display").textContent = "₹ " + total.toFixed(2);
 }
@@ -47,16 +49,22 @@ async function submitBill() {
     // Collect products
     const nameInputs = document.querySelectorAll(".product-name");
     const priceInputs = document.querySelectorAll(".product-price");
+    const qtyInputs = document.querySelectorAll(".product-qty");
     const products = [];
 
     for (let i = 0; i < nameInputs.length; i++) {
         const pName = nameInputs[i].value.trim();
         const pPrice = parseFloat(priceInputs[i].value);
+        const pQty = parseInt(qtyInputs[i].value);
         if (!pName || isNaN(pPrice) || pPrice <= 0) {
             showAlert("error", "Please fill in all product fields with valid values.");
             return;
         }
-        products.push({ name: pName, price: pPrice });
+        if (isNaN(pQty) || pQty < 1) {
+            showAlert("error", "Quantity must be at least 1.");
+            return;
+        }
+        products.push({ name: pName, price: pPrice, quantity: pQty });
     }
 
     // Basic validation
@@ -70,7 +78,7 @@ async function submitBill() {
         return;
     }
 
-    const total = products.reduce((sum, p) => sum + p.price, 0);
+    const total = products.reduce((sum, p) => sum + p.price * p.quantity, 0);
 
     const payload = { customer_name: name, phone, date, products, total };
 

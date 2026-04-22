@@ -27,8 +27,8 @@ def create_bill(payload: CreateBillRequest):
             }).execute()
             customer_id = new_customer.data[0]["id"]
 
-        # --- Step 2: Calculate total on the backend (never trust frontend total) ---
-        total = round(sum(p.price for p in payload.products), 2)
+        # --- Step 2: Calculate total on the backend (price * quantity per item) ---
+        total = round(sum(p.price * p.quantity for p in payload.products), 2)
 
         # --- Step 3: Create the bill ---
         new_bill = supabase.table("bills").insert({
@@ -39,7 +39,7 @@ def create_bill(payload: CreateBillRequest):
         bill_id = new_bill.data[0]["id"]
 
         # --- Step 4: Insert all bill items ---
-        items = [{"bill_id": bill_id, "product_name": p.name, "price": p.price} for p in payload.products]
+        items = [{"bill_id": bill_id, "product_name": p.name, "price": p.price, "quantity": p.quantity} for p in payload.products]
         supabase.table("bill_items").insert(items).execute()
 
         return {
@@ -58,7 +58,7 @@ def get_all_bills():
     """Returns all bills with customer info and items."""
     try:
         bills = supabase.table("bills").select(
-            "id, date, total_amount, customers(name, phone), bill_items(product_name, price)"
+            "id, date, total_amount, customers(name, phone), bill_items(product_name, price, quantity)"
         ).order("id", desc=True).execute()
         return bills.data
     except Exception as e:
@@ -70,7 +70,7 @@ def get_bill(bill_id: int):
     """Returns a specific bill by ID."""
     try:
         result = supabase.table("bills").select(
-            "id, date, total_amount, customers(name, phone), bill_items(product_name, price)"
+            "id, date, total_amount, customers(name, phone), bill_items(product_name, price, quantity)"
         ).eq("id", bill_id).execute()
 
         if not result.data:
